@@ -14,7 +14,7 @@ class UsuariosModel extends BaseDbModel
     private const DEFAULT_ORDER_INDEX = 1;
     private const ORDER_FIELDS = ['us.nombre','us.email','us.idioma','ar.rol','us.last_date'];
     private const DEFAULT_ITEMS_QUANTITY = 1;
-    private array $allowedFields = ['nombre','email','idioma','id_rol','pass','baja'];
+    private array $allowedFields = ['nombre','email','idioma','id_rol','pass','baja','id_usuario'];
 
     public function getAllUsuarios(): array
     {
@@ -30,8 +30,8 @@ class UsuariosModel extends BaseDbModel
     }
     public function checkRol(string $rol): bool
     {
-        $sql = "SELECT * FROM aux_rol WHERE rol = :rol";
-        $stmt = $this->pdo->query($sql);
+        $sql = "SELECT * FROM aux_rol WHERE id_rol = :rol";
+        $stmt = $this->pdo->prepare($sql);
         $stmt->execute(['rol' => $rol]);
         return (bool) $stmt->fetchAll();
     }
@@ -184,13 +184,29 @@ class UsuariosModel extends BaseDbModel
     public function editUsuario(int $id, array $data): bool
     {
         $sql = "update usuario_sistema
-        set  email=:email,id_rol=:id_rol,idioma=:idioma,pass=:pass,baja=:baja where id_usuario=:id_usuario";
+        set  nombre=:nombre,email=:email,id_rol=:id_rol,idioma=:idioma,pass=:pass,baja=:baja where id_usuario=:id_usuario";
 
         $updateData = array_filter($data, fn($key) => in_array($key, $this->allowedFields), ARRAY_FILTER_USE_KEY);
-        $updateData['baja'] = empty($data['baja']) ? 1 : 0;
+        $updateData['baja'] = !empty($data['baja']) ? 1 : 0;
         $updateData['pass'] = password_hash($data['pass'], PASSWORD_DEFAULT);
         $updateData['id_usuario'] = $id;
         $stmt = $this->pdo->prepare($sql);
         return $stmt->execute($updateData);
+    }
+    public function addUsuario(array $data): bool
+    {
+        $sql = "insert into usuario_sistema (nombre, email, idioma, baja, id_rol, pass)
+                values (:nombre, :email, :idioma, :baja, :id_rol, :pass)";
+        $addData = array_filter($data, fn($key) => in_array($key, $this->allowedFields), ARRAY_FILTER_USE_KEY);
+        $addData['baja'] = !empty($data['baja']) ? 1 : 0;
+        $addData['pass'] = password_hash($data['pass'], PASSWORD_DEFAULT);
+        $stmt = $this->pdo->prepare($sql);
+        return $stmt->execute($addData);
+    }
+    public function deleteUsuario(int $id): bool
+    {
+        $sql = "delete from usuario_sistema where id_usuario = :id_usuario";
+        $stmt = $this->pdo->prepare($sql);
+        return $stmt->execute(['id_usuario' => $id]);
     }
 }

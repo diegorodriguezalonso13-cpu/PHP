@@ -58,7 +58,7 @@ declare(strict_types=1);
                         <div class="col-12 col-lg-4">
                             <div class="mb-3">
                                 <label for="id_rol">Rol:</label>
-                                <select name="id_rol[]" id="id_rol" class="form-control select2" data-placeholder="Administrador,Staff..." multiple>
+                                <select name="id_rol" id="id_rol" class="form-control select2" data-placeholder="Administrador,Staff..." multiple>
                                     <?php foreach ($roles as $rol) : ?>
                                             <option value="<?php echo $rol['id_rol']; ?>"<?php echo (isset($input['id_rol']) && $input['id_rol'] == $rol['id_rol']) ? ' selected' : ''; ?>><?php echo $rol['rol']; ?></option>
                                         <?php endforeach;?>

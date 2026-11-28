@@ -35,7 +35,7 @@ class UsuariosController extends BaseController
         $data['input'] = $input;
         $this->view->showViews(array('templates/header.view.php', 'usuariosSistema.php', 'templates/footer.view.php'), $data);
     }
-    public function checkNuevoUsuario(array $datos, bool $edicion): array
+    public function checkNuevoUsuario(array $datos, int $idUsuario = -1): array
     {
         $errores = [];
 
@@ -46,7 +46,7 @@ class UsuariosController extends BaseController
         } else {
             $modelo = new UsuariosModel();
             $usuario = $modelo->findByUsername($datos['nombre']);
-            if ($usuario !==false) {
+            if ($usuario !== false && $idUsuario != $usuario['id_usuario']) {
                 $errores['nombre'] = 'El nombre de usuario ya existe';
             }
         }
@@ -58,15 +58,18 @@ class UsuariosController extends BaseController
         } else {
             $modelo = new UsuariosModel();
             $usuario = $modelo->findByEmail($datos['email']);
-            if ($usuario !== false) {
+            if ($usuario !== false && $idUsuario != $usuario['id_usuario']) {
                 $errores['email'] = 'El correo ya existe';
             }
         }
-
-        if (!empty($datos['pass']) && !preg_match('/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/', $datos['pass'])) {
-            $errores['pass'] = 'La contrseña debe contener al menos una mayúscula, una minúscula y un número, longitud mínima de 8 caracteres';
-        } elseif ($datos['pass'] != $datos['pass2']) {
-            $errores['pass2'] = 'Las contraseñas no coinciden';
+        if ($idUsuario === -1 || $idUsuario  > 0 && !empty($data['pass'])) {
+            if (empty($datos['pass'])) {
+                $errores['pass'] = 'Campo obligatorio';
+            } elseif (!preg_match('/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/', $datos['pass'])) {
+                $errores['pass'] = 'La contrseña debe contener al menos una mayúscula, una minúscula y un número, longitud mínima de 8 caracteres';
+            } elseif ($datos['pass'] != $datos['pass2']) {
+                $errores['pass2'] = 'Las contraseñas no coinciden';
+            }
         }
 
         if (empty($datos['idioma'])) {
@@ -78,12 +81,12 @@ class UsuariosController extends BaseController
         if (empty($datos['id_rol'])) {
             $errores['id_rol'] = 'Campo obligatorio';
         } elseif (filter_var($datos['id_rol'], FILTER_VALIDATE_INT) === false) {
-            $errores['id_rol'] = 'Rol no válido';
+            $errores['id_rol'] = 'Rol no válido1';
         } else {
             $rolModel = new UsuariosModel();
             $rol = $rolModel->checkRol($datos['id_rol']);
             if ($rol === false) {
-                $errores['id_rol'] = 'Rol no válido';
+                $errores['id_rol'] = 'Rol no válido2';
             }
         }
         return $errores;
@@ -112,7 +115,7 @@ class UsuariosController extends BaseController
     }
     public function doEditUsuario(int $id): void
     {
-        $errores = $this->checkNuevoUsuario($_POST, true);
+        $errores = $this->checkNuevoUsuario($_POST, $id);
         if (empty($errores)) {
             $model = new UsuariosModel();
             $res = $model->editUsuario($id, $_POST);
@@ -125,14 +128,38 @@ class UsuariosController extends BaseController
             $this->editUsuario($id, filter_var_array($_POST, FILTER_SANITIZE_FULL_SPECIAL_CHARS), $errores);
         }
     }
-    public function nuevoUsuario(): void
+    public function nuevoUsuario(array $input = [], array $errores = []): void
     {
+        $data = array(
+            'titulo' => 'Nuevo usuario',
+            'breadcrumb' => ['Inicio', 'Añadir'],
+            'input' => $input,
+            'errors' => $errores,
+        );
+        $model = new UsuariosModel();
+        $data['roles'] = $model->getAllRoles();
+        $data['idiomas'] = ['es', 'en', 'gl'];
+        $this->view->showViews(array('templates/header.view.php', 'nuevoUsuario.php', 'templates/footer.view.php'), $data);
     }
     public function doNuevoUsuario(): void
     {
+        $errores = $this->checkNuevoUsuario($_POST);
+        if (empty($errores)) {
+            $model = new UsuariosModel();
+            $model->addUsuario($_POST);
+            header('Location: /usuariosSistema');
+        } else {
+            $this->nuevoUsuario(filter_var_array($_POST, FILTER_SANITIZE_FULL_SPECIAL_CHARS), $errores);
+        }
     }
     public function deleteUsuario(int $id): void
     {
+        $model = new UsuariosModel();
+        if ($model->verificarId($id)) {
+            $model->deleteUsuario($id);
+        } else {
+            echo "No se ha podido eliminar el usuario";
+        }
     }
     public function login(bool $error = false): void
     {
