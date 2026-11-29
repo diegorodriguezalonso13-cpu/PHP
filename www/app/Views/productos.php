@@ -100,8 +100,8 @@ declare(strict_types=1);
         <table class="table table-striped">
 <!--            TODO descomentar cuando haya hecho un nuevo helper para ordenar-->
 <!--            --><?php
-//            require_once '../app/Helpers/formulario_helper.php';
-//            echo printTableHeader(
+//            require_once '../app/Helpers/helper_productos.php';
+//            echo cabeceraProductos(
 //                    ['Username', 'Salario Bruto', 'Retención', 'Rol', 'País'],
 //                    $order,
 //                    $input['sentido'] ?? null,

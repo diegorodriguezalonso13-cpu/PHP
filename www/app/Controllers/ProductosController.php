@@ -24,11 +24,15 @@ class ProductosController extends BaseController
         $data['productos'] = $model->getFilterProducts($_GET);
         $data['categorias'] = $categModel->getAllCategorias();
         $data['proveedores'] = $provModel->getAllProveedores();
-        $input = filter_var_array($_GET, FILTER_SANITIZE_FULL_SPECIAL_CHARS);
-        $data['input'] = $input;
         $data['currentPage'] = $model->getCurrentPage($_GET);
         $data['lastPage'] = $model->getLastPage($_GET);
         $data['baseUrl'] = strtok($_SERVER['REQUEST_URI'] ?? '/', '?');
+        $input = filter_var_array($_GET, FILTER_SANITIZE_FULL_SPECIAL_CHARS);
+        $data['input'] = $input;
+        $getOrden = $_GET;
+        unset($getOrden['order']);
+        unset($getOrden['sentido']);
+        $data['queryParams'] = http_build_query($getOrden);
         $getPage = $_GET;
         unset($getPage['page']);
         $data['queryParamsPage'] = http_build_query($getPage);
