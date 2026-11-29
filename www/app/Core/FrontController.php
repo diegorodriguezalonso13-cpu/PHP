@@ -384,6 +384,46 @@ class FrontController
             'get'
         );
         Route::add(
+            '/productos/new',
+            function () {
+                $controlador = new \Com\Daw2\Controllers\ProductosController();
+                $controlador->nuevoProducto();
+            },
+            'get'
+        );
+        Route::add(
+            '/productos/new',
+            function () {
+                $controlador = new \Com\Daw2\Controllers\ProductosController();
+                $controlador->doNuevoProducto();
+            },
+            'post'
+        );
+        Route::add(
+            '/productos/edit/([0-9]+)',
+            function ($id) {
+                $controlador = new \Com\Daw2\Controllers\ProductosController();
+                $controlador->editarProducto((int)$id);
+            },
+            'get'
+        );
+        Route::add(
+            '/productos/edit/([0-9]+)',
+            function ($id) {
+                $controlador = new \Com\Daw2\Controllers\ProductosController();
+                $controlador->doEditarProducto((int)$id);
+            },
+            'post'
+        );
+        Route::add(
+            '/productos/delete/([0-9]+)',
+            function ($id) {
+                $controlador = new \Com\Daw2\Controllers\ProductosController();
+                $controlador->eliminarProducto((int)$id);
+            },
+            'get'
+        );
+        Route::add(
             '/tema',
             function () {
                 $controlador = new \Com\Daw2\Controllers\TemaController();
