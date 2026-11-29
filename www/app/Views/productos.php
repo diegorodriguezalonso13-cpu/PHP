@@ -41,15 +41,14 @@ declare(strict_types=1);
                         </div>
                         <div class="col-12 col-lg-4">
                             <div class="mb-3">
-<!--                                TODO preguntar a rafa si la categoria es padre que muestre los elemetnos de categorias hijas-->
                                 <label for="id_categoria">Categoría: (NA)</label>
                                 <select name="id_categoria" id="id_categoria" class="form-control" >
                                     <option value=""selected>-</option>
-                                    <?php foreach ($roles as $rol) {
-                                        if ($input['id_categoria'] == $rol['id_categoria']) { ?>
-                                            <option value="<?php echo $rol['id_categoria']; ?>" selected><?php echo $rol['nombre_categoria']; ?></option>
+                                    <?php foreach ($categorias as $categoria) {
+                                        if ($input['id_categoria'] == $categoria['id_categoria']) { ?>
+                                            <option value="<?php echo $categoria['id_categoria']; ?>" selected><?php echo $categoria['nombre_categoria']; ?></option>
                                         <?php } else { ?>
-                                            <option value="<?php echo $rol['id_categoria']?>"><?php echo $rol['nombre_categoria'];?></option>
+                                            <option value="<?php echo $categoria['id_categoria']?>"><?php echo $categoria['nombre_categoria'];?></option>
                                         <?php }
                                     };?>
                                 </select>
@@ -59,11 +58,11 @@ declare(strict_types=1);
                             <div class="mb-3">
                                 <label for="proveedor">Proveedor:(NA)</label>
                                 <select name="proveedor[]" id="proveedor" class="form-control select2" data-placeholder="A10000xxZ" multiple>
-                                    <?php foreach ($countries as $country) {
-                                        if (isset($input['proveedor']) && in_array($country['codigo'], $input['proveedor'])) { ?>
-                                            <option value="<?php echo $country['codigo']; ?>" selected><?php echo $country['country_name']; ?></option>
+                                    <?php foreach ($proveedores as $proveedor) {
+                                        if (isset($input['proveedor']) && in_array($proveedor['cif'], $input['proveedor'])) { ?>
+                                            <option value="<?php echo $proveedor['cif']; ?>" selected><?php echo $proveedor['cif']; ?></option>
                                         <?php } else { ?>
-                                            <option value="<?php echo $country['codigo']?>"><?php echo $country['proveedor'];?></option>
+                                            <option value="<?php echo $proveedor['cif']?>"><?php echo $proveedor['cif'];?></option>
                                         <?php }
                                     };?>
                                 </select>
@@ -78,12 +77,6 @@ declare(strict_types=1);
                         </div>
                         <div class="col-12 col-lg-4">
                             <div class="mb-3">
-                                <label for="id_producto">ID: (NA)</label>
-                                <input type="text" class="form-control" name="id_producto" id="id_producto" value="<?php echo $input['id_producto'] ?? ''; ?>" />
-                            </div>
-                        </div>
-                        <div class="col-12 col-lg-4">
-                            <div class="mb-3">
                                 <label for="stock">Stock: (NA)</label>
                                 <input type="text" class="form-control" name="stockMax" id="stockMax" value="<?php echo $input['stockMax'] ?? ''; ?>" placeholder="Máximo" /><br/>
                                 <input type="text" class="form-control" name="stockMin" id="stockMin" value="<?php echo $input['stockMin'] ?? ''; ?>" placeholder="Mínimo" />
@@ -93,7 +86,7 @@ declare(strict_types=1);
                 </div>
                 <div class="card-footer">
                     <div class="col-12 text-right">
-                        <a href="/preparedStatement1" value="" name="reiniciar" class="btn btn-danger">Reiniciar filtros</a>
+                        <a href="/productos" value="" name="reiniciar" class="btn btn-danger">Reiniciar filtros</a>
                         <input type="submit" value="Aplicar filtros" name="enviar" class="btn btn-primary ml-2"/>
                     </div>
                 </div>
@@ -116,8 +109,7 @@ declare(strict_types=1);
 //            );
 //            ?>
             <thead>
-            <td>Identificador</td>
-            <td>Codigo</td>
+            <td>Nombre</td>
             <td>Coste</td>
             <td>Categoria</td>
             <td>Proveedor</td>
@@ -128,7 +120,6 @@ declare(strict_types=1);
             <?php
             foreach ($productos as $producto => $datos) {
                 ?><tr>
-                <td><?php echo $datos['id_producto']?></td>
                 <td><?php echo $datos['nombre']?></td>
                 <td><?php echo $datos['coste']?></td>
                 <td><?php echo $datos['nombre_categoria']?></td>
@@ -147,6 +138,54 @@ declare(strict_types=1);
             <?php } ?>
             </tbody>
         </table>
+        <div class="card-footer">
+            <nav>
+                <ul class="pagination justify-content-center">
+                    <?php if($currentPage != 1) {?>
+                        <li class="page-item">
+                            <a class="page-link"
+                               href="<?php echo $baseUrl ?>?page=1 <?php echo ($queryParamsPage !== '' ? "&$queryParamsPage" : '') ?>"
+                               aria-label="Previous">
+                                <span aria-hidden="true">&laquo;</span>
+                                <span class="sr-only">First</span>
+                            </a>
+                        </li>
+                    <li class="page-item">
+                        <a class="page-link"
+                           href="<?php echo $baseUrl ?>?page=<?php echo ($currentPage - 1) . ($queryParamsPage !== '' ? "&$queryParamsPage" : '') ?>"
+                           aria-label="Previous">
+                            <span aria-hidden="true">&lt;</span>
+                            <span class="sr-only">Previous</span>
+                        </a>
+                    </li>
+                    <?php } ?>
+                    <li class="page-item"><a class="page-link" href="#"><?php echo $currentPage ?></a></li>
+                    <?php if($currentPage != $lastPage) {?>
+                        <li class="page-item">
+                            <a class="page-link"
+                               href="<?php echo $baseUrl ?>?page=<?php echo ($currentPage + 1) . ($queryParamsPage !== '' ? "&$queryParamsPage" : '') ?>"
+                               aria-label="Next">
+                                <span aria-hidden="true">&gt;</span>
+                                <span class="sr-only">next</span>
+                            </a>
+                        </li>
+                        <li class="page-item">
+                            <a class="page-link"
+                               href="<?php echo $baseUrl ?>?page=<?php echo $lastPage . ($queryParamsPage !== '' ? "&$queryParamsPage" : '') ?>"
+                               aria-label="Previous">
+                                <span aria-hidden="true">&raquo;</span>
+                                <span class="sr-only">Last</span>
+                            </a>
+                        </li>
+                    <?php } ?>
+                </ul>
+            </nav>
+        </div>
     </div>
-    <?php } ?>
+
+    <?php }else{ ?>
+            <div class="col-12">
+            <p class="alert-danger">No se encontraron coincidencias</p>
+            </div>
+    <?php }?>
 </div>

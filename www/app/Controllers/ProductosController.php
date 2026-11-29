@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Com\Daw2\Controllers;
 
 use Com\Daw2\Core\BaseController;
+use Com\Daw2\Models\CategoriaModel;
 use Com\Daw2\Models\ProductosModel;
+use Com\Daw2\Models\ProveedorModel;
 
 class ProductosController extends BaseController
 {
@@ -17,7 +19,50 @@ class ProductosController extends BaseController
 
         );
         $model = new ProductosModel();
-        $data['productos'] = $model->getProductos();
+        $categModel = new CategoriaModel();
+        $provModel = new ProveedorModel();
+        $data['productos'] = $model->getFilterProducts($_GET);
+        $data['categorias'] = $categModel->getAllCategorias();
+        $data['proveedores'] = $provModel->getAllProveedores();
+        $input = filter_var_array($_GET, FILTER_SANITIZE_FULL_SPECIAL_CHARS);
+        $data['input'] = $input;
+        $data['currentPage'] = $model->getCurrentPage($_GET);
+        $data['lastPage'] = $model->getLastPage($_GET);
+        $data['baseUrl'] = strtok($_SERVER['REQUEST_URI'] ?? '/', '?');
+        $getPage = $_GET;
+        unset($getPage['page']);
+        $data['queryParamsPage'] = http_build_query($getPage);
         $this->view->showViews(array('templates/header.view.php', 'productos.php', 'templates/footer.view.php'), $data);
+    }
+
+    public function nuevoProducto(): void
+    {
+    }
+    public function doNuevoProducto(): void
+    {
+        $errores = $this->checkProducto($_POST);
+    }
+    public function editarProducto(int $id): void
+    {
+    }
+    public function doEditarProducto(int $id): void
+    {
+        $errores = $this->checkProducto($_POST, $id);
+    }
+    public function checkProducto(array $datos, int $id = -1): array
+    {
+        $errores = [];
+        if (empty($datos['nombre'])) {
+            $errores['nombre'] = 'Campo obligatorio';
+        } elseif (!preg_match('/^[\p{L}0-9_]{5,20}$/', $datos['nombre'])) {
+            $errores['nombre'] = 'Nombre no apto';
+        }
+        if (empty($errores['codigo'])) {
+            $errores['codigo'] = 'Campo obligatorio';
+        }
+        return $errores;
+    }
+    public function eliminarProducto(int $id): void
+    {
     }
 }
