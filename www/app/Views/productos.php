@@ -9,39 +9,37 @@ declare(strict_types=1);
                 <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
                     <h6 class="m-0 font-weight-bold text-primary">Filtros</h6>
 
-                    <a href="/preparedStatement1/new" class="btn btn-sm btn-primary ml-auto" data-toggle="tooltip" data-placement="top" title="Añadir trabajador">
+                    <a href="/productos/new" class="btn btn-sm btn-primary ml-auto" data-toggle="tooltip" data-placement="top" title="Añadir trabajador">
                         <i class="fa-solid fa-user-plus"></i>
                     </a>
                 </div>
                 <!-- Card Body -->
                 <div class="card-body">
                     <!--<form action="./?sec=formulario" method="post">-->
-<!--                    TODO descomentar cuando tenga el orden-->
 <!--                    <input type="hidden" name="order" value="--><?php //echo $order; ?><!--"/>-->
                     <div class="row">
                         <div class="col-12 col-lg-4">
                             <div class="mb-3">
-<!--                                TODO preguntar a rafa si hay que poner la clave primaria para buscar-->
-                                <label for="nombre">Nombre: (NA)</label>
+                                <label for="nombre">Nombre:</label>
                                 <input type="text" class="form-control" name="nombre" id="nombre" value="<?php echo $input['nombre'] ?? ''; ?>" />
                             </div>
                         </div>
                         <div class="col-12 col-lg-4">
                             <div class="mb-3">
-                                <label for="codigo">Codigo: (NA)</label>
+                                <label for="codigo">Codigo:</label>
                                 <input type="text" class="form-control" name="codigo" id="codigo" value="<?php echo $input['codigo'] ?? ''; ?>" />
                             </div>
                         </div>
                         <div class="col-12 col-lg-4">
                             <div class="mb-3">
-                                <label for="coste">Coste: (NA)</label>
+                                <label for="coste">Coste:</label>
                                 <input type="text" class="form-control" name="costeMax" id="costeMax" value="<?php echo $input['costeMax'] ?? ''; ?>" placeholder="Máximo"/><br/>
                                 <input type="text" class="form-control" name="costeMin" id="costeMin" value="<?php echo $input['costeMin'] ?? ''; ?>" placeholder="Mínimo"/>
                             </div>
                         </div>
                         <div class="col-12 col-lg-4">
                             <div class="mb-3">
-                                <label for="id_categoria">Categoría: (NA)</label>
+                                <label for="id_categoria">Categoría:</label>
                                 <select name="id_categoria" id="id_categoria" class="form-control" >
                                     <option value=""selected>-</option>
                                     <?php foreach ($categorias as $categoria) {
@@ -56,7 +54,7 @@ declare(strict_types=1);
                         </div>
                         <div class="col-12 col-lg-4">
                             <div class="mb-3">
-                                <label for="proveedor">Proveedor:(NA)</label>
+                                <label for="proveedor">Proveedor:</label>
                                 <select name="proveedor[]" id="proveedor" class="form-control select2" data-placeholder="A10000xxZ" multiple>
                                     <?php foreach ($proveedores as $proveedor) {
                                         if (isset($input['proveedor']) && in_array($proveedor['cif'], $input['proveedor'])) { ?>
@@ -70,14 +68,14 @@ declare(strict_types=1);
                         </div>
                         <div class="col-12 col-lg-4">
                             <div class="mb-3">
-                                <label for="margen">Margen: (NA entre 1 y 5)</label>
+                                <label for="margen">Margen:</label>
                                 <input type="text" class="form-control" name="margenMax" id="margenMax" value="<?php echo $input['margenMax'] ?? ''; ?>" placeholder="Máximo(5)" /><br/>
                                 <input type="text" class="form-control" name="margenMin" id="margenMin" value="<?php echo $input['margenMin'] ?? ''; ?>" placeholder="Mínimo(1)" />
                             </div>
                         </div>
                         <div class="col-12 col-lg-4">
                             <div class="mb-3">
-                                <label for="stock">Stock: (NA)</label>
+                                <label for="stock">Stock:</label>
                                 <input type="text" class="form-control" name="stockMax" id="stockMax" value="<?php echo $input['stockMax'] ?? ''; ?>" placeholder="Máximo" /><br/>
                                 <input type="text" class="form-control" name="stockMin" id="stockMin" value="<?php echo $input['stockMin'] ?? ''; ?>" placeholder="Mínimo" />
                             </div>
@@ -98,24 +96,15 @@ declare(strict_types=1);
     ?>
     <div class="col-12">
         <table class="table table-striped">
-<!--            TODO descomentar cuando haya hecho un nuevo helper para ordenar-->
-<!--            --><?php
-//            require_once '../app/Helpers/helper_productos.php';
-//            echo cabeceraProductos(
-//                    ['Username', 'Salario Bruto', 'Retención', 'Rol', 'País'],
-//                    $order,
-//                    $input['sentido'] ?? null,
-//                    $queryParams
-//            );
-//            ?>
-            <thead>
-            <td>Nombre</td>
-            <td>Coste</td>
-            <td>Categoria</td>
-            <td>Proveedor</td>
-            <td>Margen de beneficios</td>
-            <td>Stock</td>
-            </thead>
+            <?php
+            require_once '../app/Helpers/helper_productos.php';
+            echo cabeceraProductos(
+                    ['Nombre', 'Coste', 'Categoria', 'Proveedor', 'Margen de beneficios','Stock'],
+                    $order,
+                    $input['sentido'] ?? null,
+                    $queryParams
+            );
+            ?>
             <tbody>
             <?php
             foreach ($productos as $producto => $datos) {
@@ -127,10 +116,10 @@ declare(strict_types=1);
                 <td><?php echo $datos['margen']?></td>
                 <td><?php echo $datos['stock']?></td>
                 <td>
-                    <a href="/preparedStatement1/edit/<?php echo $datos['id_producto'] ?>" class="btn btn-sm btn-primary" title="Editar">
+                    <a href="/productos/edit/<?php echo $datos['id_producto'] ?>" class="btn btn-sm btn-primary" title="Editar">
                         <i class="fa-solid fa-pen-to-square"></i>
                     </a>
-                    <a href="/preparedStatement1/delete/<?php echo $datos['id_producto'] ?>" class="btn btn-sm btn-danger" title="Eliminar">
+                    <a href="/productos/delete/<?php echo $datos['id_producto'] ?>" class="btn btn-sm btn-danger" title="Eliminar">
                         <i class="fa-solid fa-trash-can"></i>
                     </a>
                 </td>

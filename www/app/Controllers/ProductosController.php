@@ -26,6 +26,7 @@ class ProductosController extends BaseController
         $data['proveedores'] = $provModel->getAllProveedores();
         $data['currentPage'] = $model->getCurrentPage($_GET);
         $data['lastPage'] = $model->getLastPage($_GET);
+        $data['order'] = $model->getOrderIndex($_GET);
         $data['baseUrl'] = strtok($_SERVER['REQUEST_URI'] ?? '/', '?');
         $input = filter_var_array($_GET, FILTER_SANITIZE_FULL_SPECIAL_CHARS);
         $data['input'] = $input;
@@ -46,8 +47,25 @@ class ProductosController extends BaseController
     {
         $errores = $this->checkProducto($_POST);
     }
-    public function editarProducto(int $id): void
+    public function editarProducto(int $id, array $input = [], array $errores = []): void
     {
+        $data = array(
+            'titulo' => 'Edición de productos',
+            'breadcrumb' => ['Inicio', 'Edición'],
+            'input' => $input,
+            'errores' => $errores,
+        );
+        $categModel = new CategoriaModel();
+        $provModel = new ProveedorModel();
+        $data['categorias'] = $categModel->getAllCategorias();
+        $data['proveedores'] = $provModel->getAllProveedores();
+        if ($input == []) {
+            $model = new ProductosModel();
+            $data['input'] = $model->getProducto($id);
+        }else{
+            header("Location: /productos");
+        }
+        $this->view->showViews(array('templates/header.view.php', 'editarProducto.php', 'templates/footer.view.php'), $data);
     }
     public function doEditarProducto(int $id): void
     {

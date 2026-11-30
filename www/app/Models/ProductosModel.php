@@ -8,7 +8,7 @@ use Com\Daw2\Core\BaseDbModel;
 
 class ProductosModel extends BaseDbModel
 {
-    private const array ORDER_FIELDS = [];
+    private const array ORDER_FIELDS = ['nombre','coste','p.id_categoria','proveedor','margen','stock'];
     private const DEFAULT_ORDER_INDEX = 1;
     private const DEFAULT_ITEMS_QUANTITY = 20;
     private const SELECT = "SELECT p.*,c.nombre_categoria";
@@ -19,6 +19,13 @@ class ProductosModel extends BaseDbModel
         $sql = self::SELECT;
         $stmt = $this->pdo->query($sql);
         return $stmt->fetchAll();
+    }
+    public function getProducto(int $id): array
+    {
+        $sql = self::SELECT . self::FROM . " WHERE id_producto=:id";
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute(['id' => $id]);
+        return $stmt->fetch();
     }
     private function filters(array $filtros): array
     {
@@ -78,8 +85,8 @@ class ProductosModel extends BaseDbModel
         if (!empty($condiciones)) {
             $sql .= " WHERE " . implode(" AND ", $condiciones);
         }
-//        $sentido = !empty($filtros['sentido']) && $filtros['sentido'] === 'desc' ? 'DESC' : 'ASC';
-//        $sql .= " ORDER BY " . self::ORDER_FIELDS[$this->getOrderIndex($filtros) - 1] . " $sentido";
+        $sentido = !empty($filtros['sentido']) && $filtros['sentido'] === 'desc' ? 'DESC' : 'ASC';
+        $sql .= " ORDER BY " . self::ORDER_FIELDS[$this->getOrderIndex($filtros) - 1] . " $sentido";
         return ['sql' => $sql, 'values' => $values];
     }
     public function getFilterProducts(array $filtros): array
@@ -102,6 +109,16 @@ class ProductosModel extends BaseDbModel
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute($values);
         return $stmt->fetchColumn(0);
+    }
+    public function getOrderIndex(array $filtros): int
+    {
+        if (empty($filtros['order'])) {
+            return self::DEFAULT_ORDER_INDEX;
+        } elseif (filter_var($filtros['order'], FILTER_VALIDATE_INT) === false || $filtros['order'] < 1 || $filtros['order'] > count(self::ORDER_FIELDS)) {
+            return self::DEFAULT_ORDER_INDEX;
+        } else {
+            return (int)$filtros['order'];
+        }
     }
     public function getCurrentPage(array $filtros): int
     {
