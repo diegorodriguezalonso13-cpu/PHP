@@ -9,10 +9,11 @@ declare(strict_types=1);
             <form method="get" action="">
                 <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
                     <h6 class="m-0 font-weight-bold text-primary">Filtros</h6>
-
+                    <?php if (str_contains($_SESSION['permisos']['trabajadores'], 'w')): ?>
                     <a href="/preparedStatement1/new" class="btn btn-sm btn-primary ml-auto" data-toggle="tooltip" data-placement="top" title="Añadir trabajador">
                         <i class="fa-solid fa-user-plus"></i>
                     </a>
+                    <?php endif; ?>
                 </div>
                 <!-- Card Body -->
                 <div class="card-body">
@@ -102,6 +103,7 @@ declare(strict_types=1);
                 <td><?php echo $datos['retencionIRPF']?></td>
                 <td><?php echo $datos['nombre_rol']?></td>
                 <td><?php echo $datos['country_name']?></td>
+                <?php if (str_contains($_SESSION['permisos']['trabajadores'], 'w')): ?>
                 <td>
                     <a href="/preparedStatement1/edit/<?php echo $datos['username'] ?>" class="btn btn-sm btn-primary" title="Editar">
                         <i class="fa-solid fa-pen-to-square"></i>
@@ -110,6 +112,7 @@ declare(strict_types=1);
                         <i class="fa-solid fa-trash-can"></i>
                     </a>
                 </tr>
+            <?php endif; ?>
                 </tr>
             <?php } ?>
             </tbody>

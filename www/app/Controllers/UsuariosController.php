@@ -9,6 +9,9 @@ use Com\Daw2\Models\UsuariosModel;
 
 class UsuariosController extends BaseController
 {
+    public const int ADMIN_ROL = 1;
+    private const int ENCARGADO_ROL = 2;
+    private const int STAFF_ROL = 3;
     public function prepStmt2()
     {
         $data = array(
@@ -174,6 +177,8 @@ class UsuariosController extends BaseController
             $user = $model->verificarUsuario($_POST['email']);
             if ($user !== false && password_verify($_POST['pass'], $user['pass'])) {
                 session_regenerate_id(true);
+                $model->ultimoAceso((int)$user['id_usuario']);
+                $_SESSION['permisos'] = $this->getPermisos((int)$user['id_rol']);
                 $_SESSION['usuario'] = $user;
             } else {
                 $error = true;
@@ -191,5 +196,35 @@ class UsuariosController extends BaseController
     {
         session_destroy();
         header('Location: /');
+    }
+    private function getPermisos(int $idRol): array
+    {
+        $permisos = [
+            'trabajadores' => '',
+            'usuarios-sistema' => '',
+            'operadores' => '',
+            'iterativas' => ''
+        ];
+        return match ($idRol) {
+            self::ADMIN_ROL=>array_merge($permisos, [
+                'trabajadores' => 'rwd',
+                'usuarios-sistema' => 'rwd',
+                'operadores' => 'r',
+                'iterativas' => 'r'
+            ]),
+            self::ENCARGADO_ROL=>array_merge($permisos, [
+                'trabajadores' => 'r',
+                'operadores' => 'r',
+                'iterativas' => 'r'
+            ]),
+            self::STAFF_ROL=>array_merge($permisos, [
+                'operadores' => 'r',
+                'iterativas' => 'r'
+            ]),
+            default => $permisos
+        };
+//        if($idRol==ADMIN_ROL){
+//            return[];
+//        }elseif($idRol==ENCARGADO_ROL){}
     }
 }

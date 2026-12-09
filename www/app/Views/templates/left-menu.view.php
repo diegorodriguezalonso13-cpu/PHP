@@ -82,6 +82,7 @@
                             <i class="right fas fa-angle-left"></i>
                         </p>
                     </a>
+                    <ul class="nav nav-treeview">
                     <li class="nav-item">
                         <a href="<?php echo $_ENV['host.folder'] ?>ejercicioIf1" class="nav-link">
                             <i class="fas fa-lightbulb"></i>
@@ -124,6 +125,30 @@
                             <p>EjercicioIf7</p>
                         </a>
                     </li>
+                    </ul>
+                </li>
+                <?php if (str_contains($_SESSION['permisos']['trabajadores'], 'r')) { ?>
+                <li class="nav-item">
+                    <a href="<?php echo $_ENV['host.folder'] ?>preparedStatement1" class="nav-link">
+                        <i class="fa-solid fa-helmet-safety"></i>
+                        <p>Trabajadores</p>
+                    </a>
+                </li>
+                <?php }
+                if (str_contains($_SESSION['permisos']['usuarios-sistema'], 'r')) {
+                ?>
+                <li class="nav-item">
+                    <a href="<?php echo $_ENV['host.folder'] ?>usuariosSistema" class="nav-link">
+                        <i class="fa-solid fa-user"></i>
+                        <p>Usuarios</p>
+                    </a>
+                </li>
+                <?php } ?>
+                <li class="nav-item">
+                    <a href="<?php echo $_ENV['host.folder'] ?>ejercicio6-circulo" class="nav-link">
+                        <i class="fas fa-lightbulb"></i>
+                        <p>Ejercicio 6</p>
+                    </a>
                 </li>
             </ul>
           </li>
