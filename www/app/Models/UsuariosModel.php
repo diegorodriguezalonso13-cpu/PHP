@@ -209,4 +209,12 @@ class UsuariosModel extends BaseDbModel
         $stmt = $this->pdo->prepare($sql);
         return $stmt->execute(['id_usuario' => $id]);
     }
+    public function ultimoAceso(int $id):void
+    {
+        $sql = "update usuario_sistema
+        set  last_date=:last_date where id_usuario=:id_usuario";
+        $lastDate = date("Y-m-d H:i:s");
+
+
+    }
 }

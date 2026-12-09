@@ -187,4 +187,9 @@ class UsuariosController extends BaseController
             $this->login(true);
         }
     }
+    public function logout(): void
+    {
+        session_destroy();
+        header('Location: /');
+    }
 }
