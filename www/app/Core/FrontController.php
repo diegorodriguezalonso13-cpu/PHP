@@ -102,6 +102,60 @@ class FrontController
                 },
                 'get'
             );
+            if (str_contains($_SESSION['permisos']['proveedores'], 'r')) {
+                Route::add(
+                    '/proveedores',
+                    function () {
+                        $controlador = new \Com\Daw2\Controllers\ProveedorController();
+                        $controlador->prepStmt4();
+                    },
+                    'get'
+                );
+            }
+            if (str_contains($_SESSION['permisos']['proveedores'], 'w')) {
+                Route::add(
+                    '/proveedores/new',
+                    function () {
+                        $controlador = new \Com\Daw2\Controllers\ProveedorController();
+                        $controlador->nuevoProveedor();
+                    },
+                    'get'
+                );
+                Route::add(
+                    '/proveedores/new',
+                    function () {
+                        $controlador = new \Com\Daw2\Controllers\ProveedorController();
+                        $controlador->doNuevoProveedor();
+                    },
+                    'post'
+                );
+                Route::add(
+                    '/proveedores/edit/([\p{L}0-9_]{4,50})',
+                    function ($cif) {
+                        $controlador = new \Com\Daw2\Controllers\ProveedorController();
+                        $controlador->editProveedor($cif);
+                    },
+                    'get'
+                );
+                Route::add(
+                    '/proveedores/edit/(^[\p{L}0-9_]{9}$)',
+                    function ($cif) {
+                        $controlador = new \Com\Daw2\Controllers\ProveedorController();
+                        $controlador->doEditProveedor($cif);
+                    },
+                    'post'
+                );
+            }
+            if (str_contains($_SESSION['permisos']['proveedores'], 'd')) {
+                Route::add(
+                    '/proveedores/delete/([\p{L}0-9_]{4,50})',
+                    function ($cif) {
+                        $controlador = new \Com\Daw2\Controllers\ProveedorController();
+                        $controlador->deleteProveedor($cif);
+                    },
+                    'get'
+                );
+            }
             if (str_contains($_SESSION['permisos']['operadores'], 'r')) {
                 Route::add(
                     '/ejercicioIf1',

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Com\Daw2\Controllers;
 
 use Com\Daw2\Core\BaseController;
+use Com\Daw2\Libraries\Mensaje;
 use Com\Daw2\Models\AuxCountryModel;
 use Com\Daw2\Models\AuxRolTrabajadorModel;
 use Com\Daw2\Models\TrabajadorModel;
@@ -93,8 +94,12 @@ class TrabajadorController extends BaseController
             $trabajadoresModel = new TrabajadorModel();
             $res = $trabajadoresModel->addTrabajador($_POST);
             if ($res !== true) {
+                $mensaje= new Mensaje('No se ha podido crear el trabajador',Mensaje::ERROR,'No creado');
+                $this->addFlashMessage($mensaje);
                 echo 'Error';
             } else {
+                $mensaje= new Mensaje('Trabajador añadido',Mensaje::SUCCESS,'Éxito');
+                $this->addFlashMessage($mensaje);
                 if (!isset($_POST['insertar_otro'])) {
                     header('Location: /preparedStatement1');
                 } else {
@@ -194,19 +199,24 @@ class TrabajadorController extends BaseController
             $trabajadoresModel = new TrabajadorModel();
             $res = $trabajadoresModel->updateTrabajador($username, $_POST);
             if ($res !== true) {
-                echo 'Error, trabajador no actualizado';
+                $mensaje=new Mensaje('Los cambios al trabajador'.$username.' no se guardaron',Mensaje::ERROR,'No cambiado');
             } else {
-                header('Location: /preparedStatement1');
+                $mensaje=new Mensaje('Guardados los cambios a '.$username,Mensaje::SUCCESS,'Éxito');
             }
+            $this->addFlashMessage($mensaje);
+            header('Location: /preparedStatement1');
         }
     }
     public function deleteTrabajador(string $username): void
     {
         $trabajadoresModel = new TrabajadorModel();
         if ($trabajadoresModel->deleteTrabajador($username)) {
-            header('Location: /preparedStatement1');
+            $mensaje=new Mensaje('El trabajador '.$username.' ha sido eliminado',Mensaje::SUCCESS,'Éxito');
         } else {
-            echo 'Error, no se pudo eliminar el trabajador';
+            $mensaje=new Mensaje('No se pudo eliminar al trabajador'.$username,Mensaje::ERROR,'No eliminado');
         }
+        $this->addFlashMessage($mensaje);
+        header('Location: /preparedStatement1');
+
     }
 }

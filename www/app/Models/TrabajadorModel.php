@@ -169,6 +169,6 @@ class TrabajadorModel extends BaseDbModel
     {
         $sql = "delete from trabajadores where username = :username";
         $stmt = $this->pdo->prepare($sql);
-        return $stmt->execute(['username' => $username]);
+        return ($stmt->execute(['username' => $username])&& $stmt->rowCount() === 1);
     }
 }
