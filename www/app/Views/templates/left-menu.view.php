@@ -145,9 +145,9 @@
                 </li>
                 <?php } ?>
                 <li class="nav-item">
-                    <a href="<?php echo $_ENV['host.folder'] ?>ejercicio6-circulo" class="nav-link">
-                        <i class="fas fa-lightbulb"></i>
-                        <p>Ejercicio 6</p>
+                    <a href="<?php echo $_ENV['host.folder'] ?>proveedores" class="nav-link">
+                        <i class="fa-solid fa-truck"></i>
+                        <p>Proveedores</p>
                     </a>
                 </li>
             </ul>
