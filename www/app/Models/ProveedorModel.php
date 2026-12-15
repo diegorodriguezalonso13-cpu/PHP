@@ -60,6 +60,7 @@ class ProveedorModel extends BaseDbModel
         $having = [];
         if (!empty($filtros['min_cantidad'])) {
             $having[] = " num_productos >= :min_cantidad ";
+            //SELECT p.*,COUNT(pro.proveedor) AS num_productos FROM proveedor p LEFT JOIN producto pro ON pro.proveedor=p.cif HAVING num_productos>=$filtros[min_cantidad]
             $values["min_cantidad"] = $filtros['min_cantidad'];
         }
         if (!empty($filtros['max_cantidad'])) {
