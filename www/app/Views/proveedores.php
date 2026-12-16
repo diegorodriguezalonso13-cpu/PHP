@@ -10,7 +10,7 @@ declare(strict_types=1);
                 <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
                     <h6 class="m-0 font-weight-bold text-primary">Filtros</h6>
                     <?php if (str_contains($_SESSION['permisos']['usuarios-sistema'], 'w')): ?>
-                        <a href="/usuariosSistema/new" class="btn btn-sm btn-primary ml-auto" data-toggle="tooltip" data-placement="top" title="Nuevo">
+                        <a href="/proveedores/new" class="btn btn-sm btn-primary ml-auto" data-toggle="tooltip" data-placement="top" title="Nuevo">
                             <i class="fa-solid fa-user-plus"></i>
                         </a>
                     <?php endif; ?>
@@ -18,8 +18,7 @@ declare(strict_types=1);
                 <!-- Card Body -->
                 <div class="card-body">
                     <!--<form action="./?sec=formulario" method="post">-->
-                    <!--                //En value: --><?php //echo $order; ?>
-                    <input type="hidden" name="order" value="1"/>
+                    <input type="hidden" name="order" value="<?php echo $order; ?>"/>
                     <div class="row">
                         <div class="col-12 col-lg-4">
                             <div class="mb-3">
@@ -42,9 +41,10 @@ declare(strict_types=1);
                         <div class="col-12 col-lg-4">
                             <div class="mb-3">
                                 <label for="id_country">País:</label>
-                                <select name="id_country[]" id="id_country" class="form-control select2" data-placeholder="Afghanistan,Albania,...">
+                                <select name="id_country" id="id_country" class="form-control select2" data-placeholder="Afghanistan,Albania,...">
+                                    <option value="">-</option>
                                     <?php foreach ($countries as $country) {
-                                        if (isset($input['id_country']) && in_array($country['id'], $input['id_country'])) { ?>
+                                        if (isset($input['id_country']) && $country['id']==$input['id_country']) { ?>
                                             <option value="<?php echo $country['id']; ?>" selected><?php echo $country['country_name']; ?></option>
                                         <?php } else { ?>
                                             <option value="<?php echo $country['id']?>"><?php echo $country['country_name'];?></option>
@@ -78,15 +78,15 @@ declare(strict_types=1);
     ?>
     <div class="col-12">
         <table class="table table-striped">
-<!--            --><?php
-//            require_once '../app/Helpers/formulario_helper.php';
-//            echo printTableHeader(
-//                ['Cif', 'Codigo', 'Nombre', 'Teléfono ', 'País','Productos proveídos'],
-//                $order,
-//                $input['sentido'] ?? null,
-//                $queryParams
-//            );
-//            ?>
+            <?php
+            require_once '../app/Helpers/formulario_helper.php';
+            echo printTableHeader(
+                ['Cif', 'Codigo', 'Nombre', 'Teléfono ', 'País','Productos proveídos'],
+                $order,
+                $input['sentido'] ?? null,
+                $queryParams
+            );
+            ?>
             <tbody>
             <?php
             foreach ($proveedores as  $datos) {
@@ -97,23 +97,22 @@ declare(strict_types=1);
                 <td><?php echo $datos['telefono'] ?? '-'?></td>
                 <td><?php echo $datos['country_name']?></td>
                 <td><?php echo $datos['num_productos'] ?? 'nose'?></td>
-                <?php if (str_contains($_SESSION['permisos']['proveedores'], 'w')): ?>
                     <td>
-                        <a href="/proveedores/edit/<?php echo $datos['cif'] ?>" class="btn btn-sm btn-primary" title="Editar">
-                            <i class="fa-solid fa-pen-to-square"></i>
-                        </a>
                         <a href="mailto:<?php echo $datos['email']?>" class="btn btn-sm btn-info" title="Enviar correo">
                             <i class="fa-solid fa-square-envelope"></i>
                         </a>
                         <a href="<?php echo $datos['website'] ?>" class="btn btn-sm btn-info" title="Eliminar">
                             <i class="fa-brands fa-sistrix"></i>
                         </a>
-
-                        <a href="/proveedores/delete/<?php echo $datos['cif'] ?>" class="btn btn-sm btn-danger" title="Eliminar">
-                            <i class="fa-solid fa-trash-can"></i>
-                        </a>
+                        <?php if (str_contains($_SESSION['permisos']['proveedores'], 'w')): ?>
+                            <a href="/proveedores/edit/<?php echo $datos['cif'] ?>" class="btn btn-sm btn-primary" title="Editar">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <a href="/proveedores/delete/<?php echo $datos['cif'] ?>" class="btn btn-sm btn-danger" title="Eliminar">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </a>
+                        <?php endif; ?>
                     </tr>
-                <?php endif; ?>
             <?php } ?>
             </tbody>
         </table>

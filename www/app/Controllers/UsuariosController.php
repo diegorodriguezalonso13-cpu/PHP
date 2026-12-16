@@ -217,7 +217,8 @@ class UsuariosController extends BaseController
             self::ENCARGADO_ROL=>array_merge($permisos, [
                 'trabajadores' => 'r',
                 'operadores' => 'r',
-                'iterativas' => 'r'
+                'iterativas' => 'r',
+                'proveedores' => 'r'
             ]),
             self::STAFF_ROL=>array_merge($permisos, [
                 'operadores' => 'r',

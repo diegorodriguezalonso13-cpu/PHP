@@ -130,7 +130,7 @@ class FrontController
                     'post'
                 );
                 Route::add(
-                    '/proveedores/edit/([\p{L}0-9_]{4,50})',
+                    '/proveedores/edit/(^[ABEFGHJNW0-9\p{L}]{9}$)',
                     function ($cif) {
                         $controlador = new \Com\Daw2\Controllers\ProveedorController();
                         $controlador->editProveedor($cif);
@@ -138,7 +138,7 @@ class FrontController
                     'get'
                 );
                 Route::add(
-                    '/proveedores/edit/(^[\p{L}0-9_]{9}$)',
+                    '/proveedores/edit/(^[ABEFGHJNW0-9\p{L}]{9}$)',
                     function ($cif) {
                         $controlador = new \Com\Daw2\Controllers\ProveedorController();
                         $controlador->doEditProveedor($cif);
@@ -148,7 +148,7 @@ class FrontController
             }
             if (str_contains($_SESSION['permisos']['proveedores'], 'd')) {
                 Route::add(
-                    '/proveedores/delete/([\p{L}0-9_]{4,50})',
+                    '/proveedores/delete/(^[ABEFGHJNW0-9\p{L}]{9}$)',
                     function ($cif) {
                         $controlador = new \Com\Daw2\Controllers\ProveedorController();
                         $controlador->deleteProveedor($cif);
