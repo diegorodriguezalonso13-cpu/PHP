@@ -12,10 +12,11 @@ class ProveedorModel extends BaseDbModel
     private const DEFAULT_ORDER_INDEX = 1;
     private const DEFAULT_ITEMS_QUANTITY = 20;
     private const SELECT = "SELECT p.*,ac.country_name,COUNT(pro.proveedor) AS num_productos";
+    private const SELECT_FIND = "SELECT p.*";
     private const SELECT_COUNT = "SELECT COUNT(*)";
     private const FROM_COUNT = " FROM proveedor p";
     private const FROM = " FROM proveedor p LEFT JOIN aux_countries ac ON ac.id=p.id_country LEFT JOIN producto pro ON pro.proveedor=p.cif";
-    private array $allowedFields = ['username', 'salarioBruto', 'retencionIRPF', 'activo', 'id_rol', 'id_country'];
+    private array $allowedFields = ['cif', 'codigo', 'nombre', 'direccion','website', 'email', 'telefono', 'id_country'];
     public function getAllProveedores(): array
     {
         $sql = " SELECT * FROM proveedor ORDER BY cif ASC ";
@@ -34,7 +35,7 @@ class ProveedorModel extends BaseDbModel
             $values["cif"] = "%" . $filtros['cif'] . "%";
         }
         if (!empty($filtros['nombre'])) {
-            $condiciones[] = " nombre LIKE :nombre ";
+            $condiciones[] = " p.nombre LIKE :nombre ";
             $values["nombre"] = "%" . $filtros['nombre'] . "%";
         }
         if (!empty($filtros['codigo'])) {
@@ -113,5 +114,29 @@ class ProveedorModel extends BaseDbModel
         }
     }
 
-
+    public function findByCif(string $cif): array|false
+    {
+        $sql = self::SELECT_FIND . self::FROM . " WHERE cif=:cif";
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute(["cif" => $cif]);
+        return $stmt->fetch();
+    }
+    public function findByCodigo(string $codigo): array|false
+    {
+        $sql = self::SELECT_FIND . self::FROM . " WHERE p.codigo=:codigo";
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute(["codigo" => $codigo]);
+        return $stmt->fetch();
+    }
+    public function addProveedor(array $newProveedor): bool
+    {
+        $sql = "INSERT INTO proveedor (cif, codigo, nombre, direccion,website, email, telefono, id_country)
+                VALUES(:cif, :codigo, :nombre, :direccion,:website, :email, :telefono, :id_country);";
+        $realProveedor = array_filter($newProveedor, fn($key) => in_array($key, $this->allowedFields), ARRAY_FILTER_USE_KEY);
+        if ($realProveedor['website'] == "") {
+            $realProveedor['website'] = "http://test.org";
+        }
+        $stmt = $this->pdo->prepare($sql);
+        return $stmt->execute($realProveedor);
+    }
 }
